@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.10)
 project(amurensis)
 
+message(STATUS "==== Amurensis ====")
+
 if(CMAKE_CONFIGURATION_TYPES)
     set(CONFIG_DIR "$<CONFIG>")
 else()
