@@ -28,7 +28,7 @@ void  IriLog_PutText(const char *p_text)
 {
     if (g_IriLogState.PrintOutputMask & IRI_LOG_OUTPUT_STDOUT)
     {
-        puts(p_text);
+        printf("%s", p_text);
     }
     if ((g_IriLogState.PrintOutputMask & IRI_LOG_OUTPUT_LOG)
      && (g_IriLogState.pLogFile != NULL))
@@ -39,6 +39,7 @@ void  IriLog_PutText(const char *p_text)
     {
         //TODO: Implement (callback?)
     }
+    fflush(stdout);
 }
 
 void  IriLog_Print(const char *p_file, int line, enum IRI_LOG_KIND kind, int attr, const char *p_tag, const char *p_format, ...)
@@ -50,9 +51,25 @@ void  IriLog_Print(const char *p_file, int line, enum IRI_LOG_KIND kind, int att
     if (g_IriLogState.Ready == 0) { IriLog_Init(); }
     if (g_IriLogState.Ready == 0) { return; }
     if ((g_IriLogState.PrintKindMask & kind) == 0) { return; }
+    if (p_format == NULL) { return; }
     
     va_start (ap, p_format);
-    time_val = _rdtsc();
+    time_val = __rdtsc();
+
+    //XXX: do it correct
+    if (p_format[0] == '\n')
+    {
+        snprintf(g_IriLogState.TextBuffer, sizeof(g_IriLogState.TextBuffer), "\n");
+        IriLog_PutText(g_IriLogState.TextBuffer);
+        p_format++;
+    }
+
+    if (attr & IRI_LOG_ATTRIBUTE_NEW_LINE)
+    {
+        snprintf(g_IriLogState.TextBuffer, sizeof(g_IriLogState.TextBuffer), "\n");
+        IriLog_PutText(g_IriLogState.TextBuffer);
+    }
+
     if (g_IriLogState.PrintDisplayMask & IRI_LOG_DISPLAY_TIME)
     {
         snprintf(g_IriLogState.TextBuffer, sizeof(g_IriLogState.TextBuffer), "%8lld ", time_val);
@@ -65,7 +82,7 @@ void  IriLog_Print(const char *p_file, int line, enum IRI_LOG_KIND kind, int att
         IriLog_PutText(g_IriLogState.TextBuffer);
         if (g_IriLogState.PrintDisplayMask & IRI_LOG_DISPLAY_LINE)
         {
-            snprintf(g_IriLogState.TextBuffer, sizeof(g_IriLogState.TextBuffer), ":%d ", line);
+            snprintf(g_IriLogState.TextBuffer, sizeof(g_IriLogState.TextBuffer), ":%-4d ", line);
             IriLog_PutText(g_IriLogState.TextBuffer);
         }
         else

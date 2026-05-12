@@ -4,14 +4,14 @@ int main(int argc, char *argv[], char *env[])
 {
     int i = 0;
     
-    IRI_PRINTLN("\nAmurensis v0.1\n");
+    IRI_PRINTLN("Amurensis v0.1");
  
     for (i = 0; i < 10; i++)
     {
-        IRI_PRINTLN("\nHello %d!", i);
+        IRI_PRINTLN("Hello %d!", i);
     }
 
-    IRI_ASSERT(i < 0);
+    IRI_ASSERT_EX(i < 0, "%d", i);
  
     return 0;
 }

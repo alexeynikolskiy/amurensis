@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <memory.h>
+#include <stdarg.h>
 
 //IRI/Iri/iri
 // Global Variables: g_iriGlobalState;
