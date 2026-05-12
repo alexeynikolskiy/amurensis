@@ -14,4 +14,5 @@ else()
 endif()
 
 
+add_subdirectory(src/iriberi)
 add_subdirectory(src/game)

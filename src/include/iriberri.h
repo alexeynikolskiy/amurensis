@@ -1,6 +1,5 @@
 #include <stdio.h>
 
-
 //IRI/Iri/iri
 // Global Variables: g_iriGlobalState;
 // Types : structs/union  IriTypeName
@@ -16,7 +15,6 @@
 // IriResult - <0 - error, 0 - success, >0 positive result  
 // IRI_RETURN(code); 
 
-
 // Log subsystem
 // Trace
 
@@ -31,7 +29,6 @@
 // Time sources
 // Hrdware abstraction
 // Memory manager
-
 
 typedef signed char i8;
 typedef signed short i16;
@@ -57,14 +54,30 @@ typedef int IriResult;
 
 enum IRI_LOG_KIND
 {
-    IRI_LOG_NONE,
-    IRI_LOG_INFO,
-    IRI_LOG_WARNING,
-    IRI_LOG_ERROR
+    IRI_LOG_NONE = 1,
+    IRI_LOG_INFO = 2,
+    IRI_LOG_WARNING = 4,
+    IRI_LOG_ERROR = 8
 };
 
 #define IRI_LOG_ATTRIBUTE_DEFAULT  0
 #define IRI_LOG_ATTRIBUTE_NEW_LINE 1
+
+#define IRI_LOG_KIND_MASK_DEFAULT  0xFF
+
+#define IRI_LOG_DISPLAY_TAG      0x01
+#define IRI_LOG_DISPLAY_FILE     0x02
+#define IRI_LOG_DISPLAY_LINE     0x04
+#define IRI_LOG_DISPLAY_TIME     0x08
+#define IRI_LOG_DISPLAY_KIND     0x10
+#define IRI_LOG_DISPLAY_MASK_DEFAULT  0xFF
+
+#define IRI_LOG_OUTPUT_STDOUT    0x01
+#define IRI_LOG_OUTPUT_LOG       0x02
+#define IRI_LOG_OUTPUT_GAME      0x04
+#define IRI_LOG_OUTPUT_MASK_DEFAULT   0xFF
+
+#define IRI_LOG_TEXT_BUFFER_MAX_SIZE  4096
 
 IriResult IriTrace_Record(const char *p_file, int line, enum IRI_LOG_KIND kind, const char *p_tag, IriResult code, const char *p_format, ...);
 void      IriLog_Print(const char *p_file, int line, enum IRI_LOG_KIND kind, int attr, const char *p_tag, const char *p_format, ...);
