@@ -109,3 +109,9 @@ void      IriLog_Print(const char *p_file, int line, enum IRI_LOG_KIND kind, int
 #define IRI_ASSERT_EX(a, format, ...) {}
 #define IRI_ASSERT(a)                 {}
 #endif
+
+///////////////////////////////////
+// FRONTEND
+///////////////////////////////////
+
+IriResult IriFrontend_Setup();

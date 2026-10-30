@@ -1,4 +1,4 @@
-add_executable(game game.c)
+add_executable(game gui_win.c)
 
 target_include_directories(game PUBLIC ${CMAKE_SOURCE_DIR}/src/include)
 target_link_libraries(game PRIVATE iriberri)
