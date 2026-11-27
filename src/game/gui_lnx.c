@@ -66,12 +66,30 @@ int main(int argc, char *argv[]) {
         }
         gc = XCreateGC(dpy, win, 0, NULL);
 
-        for(int i = 0; i < width * height * bytes_per_pixel; i++) {
-                XPutImage(dpy, win, gc, img, 0, 0, 0, 0, width, height);
-                XFlush(dpy);
-                img_buf[i] = 0xff;
-        }
+        Atom wmDelete = XInternAtom(dpy, "WM_DELETE_WINDOW", False);
+        XSetWMProtocols(dpy, win, &wmDelete, 1);
 
+        for (;;) {
+            XEvent ev;
+            XNextEvent(dpy, &ev);            /* blocks until an event arrives */
+
+            switch (ev.type) {
+            case Expose:
+                if (ev.xexpose.count == 0)
+                    XPutImage(dpy, win, gc, img, 0, 0, 0, 0, width, height);
+                break;
+
+            case KeyPress:
+                /* handle key */
+                break;
+
+            case ClientMessage:
+                if ((Atom)ev.xclient.data.l[0] == wmDelete)
+                    goto done;               /* window closed by user */
+                break;
+            }
+        }
+    done:
         XDestroyImage(img);
         XFreeGC(dpy, gc);
         XDestroyWindow(dpy, win);

@@ -42,8 +42,13 @@ typedef unsigned short u16;
 typedef unsigned int u32;
 typedef unsigned long long u64;
 
+typedef int ibool;
+
 typedef unsigned short irichar;
-typedef int IriResult;
+
+typedef u32 IriColor;
+typedef u64 IriTime;
+typedef u32 IriResult;
 
 
 // \n | just print | ansi coloring
@@ -88,7 +93,12 @@ void      IriLog_Print(const char *p_file, int line, enum IRI_LOG_KIND kind, int
 #define IRI_LOG_TAG ""
 #endif
 
-#define IRI_BREAK()  ;
+#ifdef _WIN32
+#include <intrin.h>
+#define IRI_BREAK()  __debugbreak();
+#else
+#define IRI_BREAK()  asm("int $3" ::);
+#endif
 
 #ifdef _DEBUG
 #define IRI_PRINT_EX(kind, attr, format, ...) IriLog_Print(__FILE__, __LINE__, (kind), (attr), IRI_LOG_TAG, format, ## __VA_ARGS__)
@@ -111,7 +121,72 @@ void      IriLog_Print(const char *p_file, int line, enum IRI_LOG_KIND kind, int
 #endif
 
 ///////////////////////////////////
+// ERRORS
+///////////////////////////////////
+#define IRI_RESULT_OK         0
+#define IRI_RESULT_NOWORK     1
+#define IRI_RESULT_NOMEM     -1
+#define IRI_RESULT_BADARGS   -2
+#define IRI_RESULT_BADSTATE  -3
+
+#define IRI_RESULT_FAILED(a)  (!!(a & 0x80000000))
+#define IRI_RESULT_SUCCESS(a) (!(a & 0x80000000))
+
+
+///////////////////////////////////
+// STD
+///////////////////////////////////
+#define IRI_ALLOCATE(s) malloc(s)
+#define IRI_FREE(s) free(s)
+
+///////////////////////////////////
+// Image
+///////////////////////////////////
+typedef struct _IriImage
+{
+    u16 Width;
+    u16 Height;
+    u32 PixelsBufSize;
+    IriColor* pPixelsBuf;
+} IriImage;
+
+IriResult IriImage_Create(IriImage* p_image, u16 width, u16 height);
+IriResult IriImage_Destroy(IriImage* p_image);
+IriResult IriImage_Clear(IriImage* p_image);
+
+///////////////////////////////////
 // FRONTEND
 ///////////////////////////////////
+typedef struct _IriFrontendSettings
+{
+    u16 ScreenWidth;
+    u16 ScreenHeight;
+    ibool FullScreen;
+} IriFrontendSettings;
 
-IriResult IriFrontend_Setup();
+struct _IriFrontend;
+
+typedef struct _IriFrontendEvents
+{
+    IriResult (*OnSetup)(struct _IriFrontend *p_front, IriFrontendSettings* p_settings);
+    IriResult (*OnDestroy)(struct _IriFrontend* p_front);
+    IriResult (*OnMouseMove)(struct _IriFrontend* p_front, i32 x, i32 y);
+    IriResult (*OnMouseButtonUp)(struct _IriFrontend* p_front, u32 button);
+    IriResult (*OnMouseButtonDown)(struct _IriFrontend* p_front, u32 button);
+    IriResult (*OnKeyUp)(struct _IriFrontend* p_front, u32 key);
+    IriResult (*OnKeyDown)(struct _IriFrontend* p_front, u32 key);
+    IriResult (*OnPaint)(struct _IriFrontend* p_front, IriImage *p_frame, IriTime ticks);
+} IriFrontendEvents;
+
+typedef struct _IriFrontend
+{
+    IriFrontendSettings Settings;
+    IriFrontendEvents Events;
+    void* pSystemHandle;
+} IriFrontend;
+
+IriResult IriFrontend_Setup(IriFrontend* p_frontend);
+IriResult IriFrontend_Run(IriFrontend* p_frontend);
+IriResult IriFrontend_Stop(IriFrontend* p_frontend);
+IriResult IriFrontend_Destroy(IriFrontend* p_frontend);
+
