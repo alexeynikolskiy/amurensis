@@ -16,6 +16,7 @@ typedef struct _IriWindowsState
 
     int MouseX;
     int MouseY;
+    int MouseWheel;
 } IriWindowsState;
 
 int IriWindows_Repaint(IriWindowsState *p_state)
@@ -39,6 +40,7 @@ int IriWindows_Repaint(IriWindowsState *p_state)
     hdc = BeginPaint(p_state->hWnd, &ps);
     rdc = CreateCompatibleDC(hdc);
 
+    //TODO: Need resize?
     memcpy(p_state->pScreenBuf, p_state->BackBuffer.pPixelsBuf, p_state->BackBuffer.PixelsBufSize);
 
     SelectObject(rdc, p_state->ScreenBitmap);
@@ -46,6 +48,28 @@ int IriWindows_Repaint(IriWindowsState *p_state)
     DeleteDC(rdc);
     EndPaint(p_state->hWnd, &ps);
     return 0;
+}
+
+static void IriWindows_MouseBtnDownHlp(IriWindowsState* p_state, u32 code)
+{
+    IRI_ASSERT(p_state != NULL);
+    IRI_ASSERT(p_state->pFrontend != NULL);
+    if (p_state->pFrontend->Events.OnMouseButtonDown)
+    {
+        p_state->pFrontend->Events.OnMouseButtonDown(p_state->pFrontend, code);
+
+    }
+}
+
+static void IriWindows_MouseBtnUpHlp(IriWindowsState* p_state, u32 code)
+{
+    IRI_ASSERT(p_state != NULL);
+    IRI_ASSERT(p_state->pFrontend != NULL);
+    if (p_state->pFrontend->Events.OnMouseButtonUp)
+    {
+        p_state->pFrontend->Events.OnMouseButtonUp(p_state->pFrontend, code);
+
+    }
 }
 
 LRESULT CALLBACK IriWindows_WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -58,20 +82,76 @@ LRESULT CALLBACK IriWindows_WndProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
         break;
 
     case WM_DESTROY:
+        IRI_ASSERT(p_state != NULL);
+        IRI_ASSERT(p_state->pFrontend != NULL);
+        if (p_state->pFrontend->Events.OnDestroy)
+        {
+            p_state->pFrontend->Events.OnDestroy(p_state->pFrontend);
+        }
         PostQuitMessage(0);
         exit(0);
         break;
 
+    case WM_LBUTTONDOWN:
+        IriWindows_MouseBtnDownHlp(p_state, IRI_MOUSE_BTN_L);
+        break;
+    case WM_RBUTTONDOWN:
+        IriWindows_MouseBtnDownHlp(p_state, IRI_MOUSE_BTN_R);
+        break;
+    case WM_MBUTTONDOWN:
+        IriWindows_MouseBtnDownHlp(p_state, IRI_MOUSE_BTN_M);
+        break;
+    case WM_XBUTTONDOWN:
+        IriWindows_MouseBtnDownHlp(p_state, IRI_MOUSE_BTN_X);
+        break;
+    case WM_LBUTTONUP:
+        IriWindows_MouseBtnUpHlp(p_state, IRI_MOUSE_BTN_L);
+        break;
+    case WM_MBUTTONUP:
+        IriWindows_MouseBtnUpHlp(p_state, IRI_MOUSE_BTN_M);
+        break;
+    case WM_RBUTTONUP:
+        IriWindows_MouseBtnUpHlp(p_state, IRI_MOUSE_BTN_R);
+        break;
+    case WM_XBUTTONUP:
+        IriWindows_MouseBtnUpHlp(p_state, IRI_MOUSE_BTN_R);
+        break;
+    case WM_MOUSEHWHEEL:
+        IRI_ASSERT(p_state != NULL);
+        IRI_ASSERT(p_state->pFrontend != NULL);
+        if (p_state->pFrontend->Events.OnMouseWheel)
+        {
+            p_state->MouseWheel = (int)(short)LOWORD(wParam);
+            p_state->pFrontend->Events.OnMouseWheel(p_state->pFrontend, p_state->MouseWheel);
+        }
+        break;
     case WM_MOUSEMOVE:
-        IRI_ASSERT(p_state != NULL)
-        p_state->MouseX = (int)(short)LOWORD(lParam);
-        p_state->MouseY = (int)(short)HIWORD(lParam);
+        IRI_ASSERT(p_state != NULL);
+        IRI_ASSERT(p_state->pFrontend != NULL);
+        if (p_state->pFrontend->Events.OnMouseMove)
+        {
+            p_state->MouseX = (int)(short)LOWORD(lParam);
+            p_state->MouseY = (int)(short)HIWORD(lParam);
+            p_state->pFrontend->Events.OnMouseMove(p_state->pFrontend, p_state->MouseX, p_state->MouseY);
+        }
         break;
 
     case WM_KEYDOWN:
+        IRI_ASSERT(p_state != NULL);
+        IRI_ASSERT(p_state->pFrontend != NULL);
+        if (p_state->pFrontend->Events.OnKeyDown)
+        {
+            p_state->pFrontend->Events.OnKeyDown(p_state->pFrontend, (u32)wParam);
+        }
         break;
 
     case WM_KEYUP:
+        IRI_ASSERT(p_state != NULL);
+        IRI_ASSERT(p_state->pFrontend != NULL);
+        if (p_state->pFrontend->Events.OnKeyUp)
+        {
+            p_state->pFrontend->Events.OnKeyUp(p_state->pFrontend, (u32)wParam);
+        }
         break;
 
     default:
@@ -99,7 +179,7 @@ IriResult IriFrontend_Setup(IriFrontend* p_frontend)
 
     p_state->ScreenWidth = p_frontend->Settings.ScreenWidth;
     p_state->ScreenHeight = p_frontend->Settings.ScreenHeight;
-
+    IriImage_Create(&p_state->BackBuffer, p_state->ScreenWidth, p_state->ScreenHeight);
 
     memset(&wcex, 0, sizeof(wcex));
     wcex.cbSize = sizeof(WNDCLASSEX);
@@ -116,7 +196,7 @@ IriResult IriFrontend_Setup(IriFrontend* p_frontend)
 
     p_state->hWnd = CreateWindow(
         wndClass,
-        "Window",
+        L"Window",
         WS_OVERLAPPEDWINDOW,
         0,
         0,
@@ -143,12 +223,13 @@ IriResult IriFrontend_Setup(IriFrontend* p_frontend)
 
     memset(p_state->pScreenBuf, 0, p_state->ScreenBitmapInfo.bmiHeader.biSizeImage);
 
-    ShowWindow(p_state->hWnd, SW_SHOW);
-    UpdateWindow(p_state->hWnd);
 
     p_state->pFrontend = p_frontend;
     p_frontend->pSystemHandle = p_state;
     SetWindowLongPtrW(p_state->hWnd, GWLP_USERDATA, (LONG_PTR)p_state);
+
+    ShowWindow(p_state->hWnd, SW_SHOW);
+    UpdateWindow(p_state->hWnd);
 
     return IRI_RESULT_OK;
 }

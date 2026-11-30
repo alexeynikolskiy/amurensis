@@ -150,6 +150,7 @@
     <Text Include="..\src\iriberri\CMakeLists.txt" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\src\iriberri\iri_draw.c" />
     <ClCompile Include="..\src\iriberri\iri_frontend_windows.c" />
     <ClCompile Include="..\src\iriberri\iri_image.c" />
     <ClCompile Include="..\src\iriberri\iri_log.c" />

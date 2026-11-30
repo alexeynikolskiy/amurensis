@@ -166,6 +166,11 @@ typedef struct _IriFrontendSettings
 
 struct _IriFrontend;
 
+#define IRI_MOUSE_BTN_L 1
+#define IRI_MOUSE_BTN_R 2
+#define IRI_MOUSE_BTN_M 4
+#define IRI_MOUSE_BTN_X 8
+
 typedef struct _IriFrontendEvents
 {
     IriResult (*OnSetup)(struct _IriFrontend *p_front, IriFrontendSettings* p_settings);
@@ -173,6 +178,7 @@ typedef struct _IriFrontendEvents
     IriResult (*OnMouseMove)(struct _IriFrontend* p_front, i32 x, i32 y);
     IriResult (*OnMouseButtonUp)(struct _IriFrontend* p_front, u32 button);
     IriResult (*OnMouseButtonDown)(struct _IriFrontend* p_front, u32 button);
+    IriResult (*OnMouseWheel)(struct _IriFrontend* p_front, i32 wheel);
     IriResult (*OnKeyUp)(struct _IriFrontend* p_front, u32 key);
     IriResult (*OnKeyDown)(struct _IriFrontend* p_front, u32 key);
     IriResult (*OnPaint)(struct _IriFrontend* p_front, IriImage *p_frame, IriTime ticks);
@@ -190,3 +196,14 @@ IriResult IriFrontend_Run(IriFrontend* p_frontend);
 IriResult IriFrontend_Stop(IriFrontend* p_frontend);
 IriResult IriFrontend_Destroy(IriFrontend* p_frontend);
 
+union IriColorEx
+{
+    u32 Value;
+};
+
+#define IRI_COLOR(r, g, b) ((IriColor))
+void IriDraw_Pixel(IriImage* p_image, int x, int y, IriColor color);
+void IriDraw_Line(IriImage* p_image, int x0, int y0, int x1, int y1, IriColor color);
+void IriDraw_Circle(IriImage* p_image, int cx, int cy, int r, IriColor color);
+void IriDraw_Square(IriImage* p_image, int x, int y, int size, IriColor color);
+void IriDraw_FillSquare(IriImage* p_image, int x, int y, int size, unsigned int color);
