@@ -1,11 +1,5 @@
 
-if(WIN32)
-    set(GAME_SOURCES gui_win.c)
-elseif(UNIX AND NOT APPLE)
-    set(GAME_SOURCES gui_lnx.c)
-elseif(APPLE)
-    set(GAME_SOURCES gui_mac.c)
-endif()
+set(GAME_SOURCES game.c)
 
 add_executable(game ${GAME_SOURCES})
 
@@ -14,8 +8,6 @@ target_link_libraries(game PRIVATE iriberri)
 
 if(UNIX AND NOT APPLE)
     target_link_libraries(game PRIVATE X11)
-elseif(APPLE)
-    set(GAME_SOURCES gui_mac.c)
 endif()
 
 add_custom_command(TARGET game POST_BUILD

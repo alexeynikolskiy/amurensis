@@ -124,11 +124,13 @@ void      IriLog_Print(const char *p_file, int line, enum IRI_LOG_KIND kind, int
 ///////////////////////////////////
 // ERRORS
 ///////////////////////////////////
-#define IRI_RESULT_OK         0
-#define IRI_RESULT_NOWORK     1
-#define IRI_RESULT_NOMEM     -1
-#define IRI_RESULT_BADARGS   -2
-#define IRI_RESULT_BADSTATE  -3
+#define IRI_RESULT_OK            0
+#define IRI_RESULT_NOWORK        1
+#define IRI_RESULT_NOMEM        -1
+#define IRI_RESULT_BADARGS      -2
+#define IRI_RESULT_BADSTATE     -3
+#define IRI_RESULT_UNSUPPORTED  -4
+#define IRI_RESULT_FAIL         -5
 
 #define IRI_RESULT_FAILED(a)  (!!(a & 0x80000000))
 #define IRI_RESULT_SUCCESS(a) (!(a & 0x80000000))
@@ -189,6 +191,7 @@ typedef struct _IriFrontend
 {
     IriFrontendSettings Settings;
     IriFrontendEvents Events;
+    int Running;
     void* pSystemHandle;
 } IriFrontend;
 

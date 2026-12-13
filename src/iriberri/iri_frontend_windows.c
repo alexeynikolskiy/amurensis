@@ -223,7 +223,6 @@ IriResult IriFrontend_Setup(IriFrontend* p_frontend)
 
     memset(p_state->pScreenBuf, 0, p_state->ScreenBitmapInfo.bmiHeader.biSizeImage);
 
-
     p_state->pFrontend = p_frontend;
     p_frontend->pSystemHandle = p_state;
     SetWindowLongPtrW(p_state->hWnd, GWLP_USERDATA, (LONG_PTR)p_state);
@@ -240,8 +239,10 @@ IriResult IriFrontend_Run(IriFrontend* p_frontend)
     IRI_ASSERT(p_frontend->pSystemHandle != NULL);
 
     IriWindowsState* p_state = (IriWindowsState*)p_frontend->pSystemHandle;
+    p_frontend->Running = 1;
 
-    while (1) {
+    while (p_frontend->Running)
+    {
         MSG msg;
         if (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) {
             if (msg.message == WM_QUIT) {
@@ -255,4 +256,28 @@ IriResult IriFrontend_Run(IriFrontend* p_frontend)
         }
     }
     return 0;
+}
+
+IriResult IriFrontend_Stop(IriFrontend* p_frontend)
+{
+    IRI_ASSERT(p_frontend != NULL);
+    IRI_ASSERT(p_frontend->pSystemHandle != NULL);
+
+    IriWindowsState* p_state = (IriWindowsState*)p_frontend->pSystemHandle;
+    p_frontend->Running = 0;
+    return IRI_RESULT_OK;
+}
+
+IriResult IriFrontend_Destroy(IriFrontend* p_frontend)
+{
+    IRI_ASSERT(p_frontend != NULL);
+    IRI_ASSERT(p_frontend->pSystemHandle != NULL);
+
+    IriFrontend_Stop(p_frontend);
+
+    IriWindowsState* p_state = (IriWindowsState*)p_frontend->pSystemHandle;
+
+    DestroyWindow(p_state->hWnd);
+    return IRI_RESULT_OK;
+
 }
