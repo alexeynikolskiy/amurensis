@@ -97,6 +97,7 @@ void      IriLog_Print(const char *p_file, int line, enum IRI_LOG_KIND kind, int
 #include <intrin.h>
 #define IRI_BREAK()  __debugbreak();
 #else
+#include <x86intrin.h>
 #define IRI_BREAK()  asm("int $3" ::);
 #endif
 

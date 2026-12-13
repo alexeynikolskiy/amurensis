@@ -1,4 +1,5 @@
 #include <iriberri.h>
+#include <stdlib.h>
 
 void IriDraw_Pixel(IriImage* p_image, int x, int y, IriColor color)
 { 
@@ -19,11 +20,7 @@ void IriDraw_Pixel(IriImage* p_image, int x, int y, IriColor color)
     {
         return;
     }
-
-    p_image->pPixelsBuf[offset + 0] = (color) & 0xff; /* B */
-    p_image->pPixelsBuf[offset + 1] = (color >> 8) & 0xff; /* G */
-    p_image->pPixelsBuf[offset + 2] = (color >> 16) & 0xff; /* R */
-    p_image->pPixelsBuf[offset + 3] = (color >> 24) & 0xff; /* A */
+    p_image->pPixelsBuf[offset] = color;
 }
 
 // Bresenham line
