@@ -1,6 +1,7 @@
 #include <iriberri.h>
 
 #include <X11/Xlib.h>
+#include <X11/XKBlib.h>
 #include <X11/Xutil.h>
 #include <time.h>
 #include <unistd.h>
@@ -79,7 +80,10 @@ IriResult IriFrontend_Setup(IriFrontend* p_frontend)
     Window root = XDefaultRootWindow(p_state->pDisplay);
     int screen = DefaultScreen(p_state->pDisplay);
     XSetWindowAttributes attrs;
-    attrs.event_mask = ExposureMask | KeyPressMask | KeyReleaseMask | StructureNotifyMask | PointerMotionMask;
+    attrs.event_mask = ExposureMask | StructureNotifyMask | KeyPressMask | KeyReleaseMask |
+                       PointerMotionMask | ButtonPressMask | ButtonReleaseMask;
+    /* Avoid synthetic KeyRelease events during auto-repeat where supported. */
+    XkbSetDetectableAutoRepeat(p_state->pDisplay, True, NULL);
     
     int depth = DefaultDepth(p_state->pDisplay, screen);
     if (depth != 24) 
@@ -127,6 +131,46 @@ IriResult IriFrontend_Setup(IriFrontend* p_frontend)
     return IRI_RESULT_OK;
 }
 
+static void IriLinux_HandleButton(IriLinuxState* p_state, const XButtonEvent* event)
+{
+    IriFrontend* p_frontend = p_state->pFrontend;
+    u32 button;
+
+    switch (event->button)
+    {
+    case Button1: button = IRI_MOUSE_BTN_L; break;
+    case Button2: button = IRI_MOUSE_BTN_M; break;
+    case Button3: button = IRI_MOUSE_BTN_R; break;
+    case Button4:
+    case Button5:
+        /* X11 sends a press and a release for each wheel step. */
+        if (event->type == ButtonPress)
+        {
+            p_state->MouseWheel = event->button == Button4 ? 1 : -1;
+            if (p_frontend->Events.OnMouseWheel)
+            {
+                p_frontend->Events.OnMouseWheel(p_frontend, p_state->MouseWheel);
+            }
+        }
+        return;
+    case 8:
+    case 9:
+        button = IRI_MOUSE_BTN_X;
+        break;
+    default:
+        return;
+    }
+
+    if (event->type == ButtonPress && p_frontend->Events.OnMouseButtonDown)
+    {
+        p_frontend->Events.OnMouseButtonDown(p_frontend, button);
+    }
+    else if (event->type == ButtonRelease && p_frontend->Events.OnMouseButtonUp)
+    {
+        p_frontend->Events.OnMouseButtonUp(p_frontend, button);
+    }
+}
+
 IriResult IriFrontend_Run(IriFrontend* p_frontend)
 {
     IRI_ASSERT(p_frontend != NULL);
@@ -148,9 +192,23 @@ IriResult IriFrontend_Run(IriFrontend* p_frontend)
 
             switch (ev.type) 
             {
-            
             case KeyPress:
-                /* handle key */
+                if (p_frontend->Events.OnKeyDown)
+                {
+                    p_frontend->Events.OnKeyDown(p_frontend, (u32)XLookupKeysym(&ev.xkey, 0));
+                }
+                break;
+
+            case KeyRelease:
+                if (p_frontend->Events.OnKeyUp)
+                {
+                    p_frontend->Events.OnKeyUp(p_frontend, (u32)XLookupKeysym(&ev.xkey, 0));
+                }
+                break;
+
+            case ButtonPress:
+            case ButtonRelease:
+                IriLinux_HandleButton(p_state, &ev.xbutton);
                 break;
 
             case ClientMessage:
