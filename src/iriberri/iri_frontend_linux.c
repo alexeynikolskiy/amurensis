@@ -1,5 +1,6 @@
 #include <iriberri.h>
 
+#ifndef _WIN32
 #include <X11/Xlib.h>
 #include <X11/XKBlib.h>
 #include <X11/Xutil.h>
@@ -261,3 +262,5 @@ IriResult IriFrontend_Destroy(IriFrontend* p_frontend)
 
     return IRI_RESULT_OK;
 }
+
+#endif

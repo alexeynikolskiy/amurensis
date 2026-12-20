@@ -207,6 +207,8 @@ IriResult IriFrontend_Setup(IriFrontend* p_frontend)
         GetModuleHandle(NULL),
         NULL
     );
+    DWORD fff = GetLastError();
+
 
     memset(&p_state->ScreenBitmapInfo, 0, sizeof(p_state->ScreenBitmapInfo));
     p_state->ScreenBitmapInfo.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);

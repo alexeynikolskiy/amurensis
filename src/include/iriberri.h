@@ -209,5 +209,48 @@ union IriColorEx
 void IriDraw_Pixel(IriImage* p_image, int x, int y, IriColor color);
 void IriDraw_Line(IriImage* p_image, int x0, int y0, int x1, int y1, IriColor color);
 void IriDraw_Circle(IriImage* p_image, int cx, int cy, int r, IriColor color);
-void IriDraw_Square(IriImage* p_image, int x, int y, int size, IriColor color);
-void IriDraw_FillSquare(IriImage* p_image, int x, int y, int size, unsigned int color);
+void IriDraw_Square(IriImage* p_image, int x, int y, int width, int height, IriColor color);
+void IriDraw_FillSquare(IriImage* p_image, int x, int y, int width, int height, unsigned int color);
+
+typedef struct _IriPoint2D
+{
+    int x;
+    int y;
+}IriPoint2D;
+
+struct _IriScene;
+
+typedef struct _IriEntity
+{
+    IriPoint2D Location;
+    struct _IriEntity* pParent;
+    struct _IriEntity* pChild;
+    struct _IriEntity* pNext;
+    struct _IriEntity* pPrev;
+
+    int (*OnDrawEntity)(struct _IriScene* p_scene, IriTime ticks);
+    int (*OnAddEntity)(struct _IriScene* p_scene);
+    int (*OnDelEntity)(struct _IriScene* p_scene);
+}IriEntity;
+
+
+typedef struct _IriScene
+{
+    IriFrontend* pFront;
+    IriImage* pFrame;
+
+    IriPoint2D CurrentLocation;
+    IriEntity Root;
+
+}IriScene;
+
+void IriEntity_Draw(IriScene* p_scene, IriEntity *p_entity, IriTime ticks);
+void IriEntity_Delete(IriScene* p_scene, IriEntity* p_newEntity);
+void IriEntity_AddChild(IriScene* p_scene, IriEntity* p_newEntity, IriEntity* p_parentEntity);
+void IriEntity_AddAfter(IriScene* p_scene, IriEntity* p_newEntity, IriEntity* p_prevEntity);
+
+void IriScene_DrawPixel(IriScene* p_scene, int x, int y, IriColor color);
+void IriScene_DrawLine(IriScene* p_scene, int x0, int y0, int x1, int y1, IriColor color);
+void IriScene_DrawCircle(IriScene* p_scene, int cx, int cy, int r, IriColor color);
+void IriScene_DrawSquare(IriScene* p_scene, int x, int y, int width, int height, IriColor color);
+void IriScene_DrawFillSquare(IriScene* p_scene, int x, int y, int width, int height, unsigned int color);
