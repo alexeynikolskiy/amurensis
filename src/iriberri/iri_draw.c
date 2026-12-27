@@ -1,6 +1,14 @@
 #include <iriberri.h>
 #include <stdlib.h>
 
+IriColor IriColor_Make(u8 r, u8 g, u8 b, u8 a)
+{
+    return ((u32)a << 24) |
+        ((u32)r << 16) |
+        ((u32)g << 8) |
+        ((u32)b);
+}
+
 void IriDraw_Pixel(IriImage* p_image, int x, int y, IriColor color)
 { 
     IRI_ASSERT(p_image != NULL);
@@ -76,21 +84,59 @@ void IriDraw_Circle(IriImage* p_image, int cx, int cy, int r, IriColor color)
     }
 }
 
-// Square outline
-void IriDraw_Square(IriImage* p_image, int x, int y, int size, IriColor color)
+void IriDraw_HLine(IriImage* p_image, int x0, int x1, int y, IriColor color)
 {
-    IriDraw_Line(p_image, x, y, x + size, y, color);
-    IriDraw_Line(p_image, x + size, y, x + size, y + size, color);
-    IriDraw_Line(p_image, x + size, y + size, x, y + size, color);
-    IriDraw_Line(p_image, x, y + size, x, y, color);
+    if (x0 > x1) { int t = x0; x0 = x1; x1 = t; }
+    for (int x = x0; x <= x1; x++)
+    {
+        IriDraw_Pixel(p_image, x, y, color);
+    }
+}
+// Midpoint circle (filled)
+void IriDraw_FillCircle(IriImage* p_image, int cx, int cy, int r, IriColor color)
+{
+    int x = 0;
+    int y = r;
+    int d = 1 - r;
+
+    while (x <= y)
+    {
+        // Draw horizontal spans for the 4 symmetric regions
+        // Top and bottom spans (x offset horizontal)
+        IriDraw_HLine(p_image, cx - x, cx + x, cy + y, color);
+        IriDraw_HLine(p_image, cx - x, cx + x, cy - y, color);
+        // Left and right spans (y offset horizontal)
+        IriDraw_HLine(p_image, cx - y, cx + y, cy + x, color);
+        IriDraw_HLine(p_image, cx - y, cx + y, cy - x, color);
+
+        if (d < 0)
+        {
+            d += 2 * x + 3;
+        }
+        else
+        {
+            d += 2 * (x - y) + 5;
+            y--;
+        }
+        x++;
+    }
+}
+
+// Square outline
+void IriDraw_Rectangle(IriImage* p_image, int x, int y, int width, int height, IriColor color)
+{
+    IriDraw_Line(p_image, x, y, x + width, y, color);
+    IriDraw_Line(p_image, x + width, y, x + width, y + height, color);
+    IriDraw_Line(p_image, x + width, y + height, x, y + height, color);
+    IriDraw_Line(p_image, x, y + height, x, y, color);
 }
 
 // Filled square
-void IriDraw_FillSquare(IriImage* p_image, int x, int y, int size, unsigned int color)
+void IriDraw_FillRectangle(IriImage* p_image, int x, int y, int width, int height, unsigned int color)
 {
     int j = 0;
-    for (j = 0; j < size; j++)
+    for (j = 0; j < height; j++)
     {
-        IriDraw_Line(p_image, x, y + j, x + size - 1, y + j, color);
+        IriDraw_HLine(p_image, x, x + width - 1, y + j, color);
     }
 }

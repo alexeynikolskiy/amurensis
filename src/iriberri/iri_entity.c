@@ -1,7 +1,17 @@
 #include <iriberri.h>
 #include <stdlib.h>
 
-void IriEntity_Draw(IriScene* p_scene, IriEntity* p_entity, IriTime ticks)
+void IriEntity_SetLocation(IriEntity* p_entity, float x, float y)
+{
+    if (p_entity == NULL)
+    {
+        return;
+    }
+    p_entity->Location.x = x;
+    p_entity->Location.y = y;
+}
+
+void IriEntity_Draw(IriEntity* p_entity, IriScene* p_scene, IriTime ticks)
 {
     IRI_ASSERT(p_scene != NULL);
     if (p_entity == NULL)
@@ -14,7 +24,7 @@ void IriEntity_Draw(IriScene* p_scene, IriEntity* p_entity, IriTime ticks)
 
     if (p_entity->OnDrawEntity)
     {
-        p_entity->OnDrawEntity(p_scene, ticks);
+        p_entity->OnDrawEntity(p_entity, p_scene, ticks);
     }
 
     if (p_entity->pChild)
@@ -23,7 +33,7 @@ void IriEntity_Draw(IriScene* p_scene, IriEntity* p_entity, IriTime ticks)
 
         while (p_cur != NULL)
         {
-            IriEntity_Draw(p_scene, p_cur, ticks);
+            IriEntity_Draw(p_cur, p_scene, ticks);
             p_cur = p_cur->pNext;
         }
     }
@@ -32,7 +42,7 @@ void IriEntity_Draw(IriScene* p_scene, IriEntity* p_entity, IriTime ticks)
     p_scene->CurrentLocation.y -= p_entity->Location.y;
 }
 
-void IriEntity_AddChild(IriScene* p_scene, IriEntity* p_newEntity, IriEntity* p_parentEntity)
+void IriEntity_AddChild(IriEntity* p_newEntity, IriScene* p_scene, IriEntity* p_parentEntity)
 {
     IRI_ASSERT(p_scene != NULL);
 
@@ -66,11 +76,14 @@ void IriEntity_AddChild(IriScene* p_scene, IriEntity* p_newEntity, IriEntity* p_
         p_cur->pNext = p_newEntity;
         p_newEntity->pNext = NULL;
         p_newEntity->pPrev = p_cur;
-        
+    }
+    if (p_newEntity->OnAddEntity)
+    {
+        p_newEntity->OnAddEntity(p_newEntity, p_scene);
     }
 }
 
-void IriEntity_AddAfter(IriScene* p_scene, IriEntity* p_newEntity, IriEntity* p_prevEntity)
+void IriEntity_AddAfter(IriEntity* p_newEntity, IriScene* p_scene, IriEntity* p_prevEntity)
 {
     IRI_ASSERT(p_scene != NULL);
     IRI_ASSERT(p_prevEntity != NULL);
@@ -92,9 +105,13 @@ void IriEntity_AddAfter(IriScene* p_scene, IriEntity* p_newEntity, IriEntity* p_
         p_prevEntity->pNext->pPrev = p_newEntity;
     }
     p_prevEntity->pNext = p_newEntity;
+    if (p_newEntity->OnAddEntity)
+    {
+        p_newEntity->OnAddEntity(p_newEntity, p_scene);
+    }
 }
 
-void IriEntity_Delete(IriScene* p_scene, IriEntity* p_entity)
+void IriEntity_Delete(IriEntity* p_entity, IriScene* p_scene)
 {
     IRI_ASSERT(p_scene != NULL);
 
@@ -110,9 +127,14 @@ void IriEntity_Delete(IriScene* p_scene, IriEntity* p_entity)
         return;
     }
 
+    if (p_entity->OnDelEntity)
+    {
+        p_entity->OnDelEntity(p_entity, p_scene);
+    }
+
     while (p_entity->pChild != NULL)
     {
-        IriEntity_Delete(p_scene, p_entity->pChild);
+        IriEntity_Delete(p_entity->pChild, p_scene);
     }
 
     if (p_entity->pParent->pChild == p_entity)

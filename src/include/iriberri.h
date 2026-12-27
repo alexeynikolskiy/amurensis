@@ -136,6 +136,8 @@ void      IriLog_Print(const char *p_file, int line, enum IRI_LOG_KIND kind, int
 #define IRI_RESULT_SUCCESS(a) (!(a & 0x80000000))
 
 
+#define IRI_FLOAT2INT(a) ((int)(a))
+
 ///////////////////////////////////
 // STD
 ///////////////////////////////////
@@ -205,17 +207,21 @@ union IriColorEx
     u32 Value;
 };
 
-#define IRI_COLOR(r, g, b) ((IriColor))
+IriColor IriColor_Make(u8 r, u8 g, u8 b, u8 a);
+#define IRI_COLOR(r, g, b) IriColor_Make(r, g, b)
+
 void IriDraw_Pixel(IriImage* p_image, int x, int y, IriColor color);
 void IriDraw_Line(IriImage* p_image, int x0, int y0, int x1, int y1, IriColor color);
 void IriDraw_Circle(IriImage* p_image, int cx, int cy, int r, IriColor color);
-void IriDraw_Square(IriImage* p_image, int x, int y, int width, int height, IriColor color);
-void IriDraw_FillSquare(IriImage* p_image, int x, int y, int width, int height, unsigned int color);
+void IriDraw_Rectangle(IriImage* p_image, int x, int y, int width, int height, IriColor color);
+void IriDraw_FillRectangle(IriImage* p_image, int x, int y, int width, int height, unsigned int color);
+void IriDraw_HLine(IriImage* p_image, int x0, int x1, int y, IriColor color);
+void IriDraw_FillCircle(IriImage* p_image, int cx, int cy, int r, IriColor color);
 
 typedef struct _IriPoint2D
 {
-    int x;
-    int y;
+    float x;
+    float y;
 }IriPoint2D;
 
 struct _IriScene;
@@ -228,9 +234,9 @@ typedef struct _IriEntity
     struct _IriEntity* pNext;
     struct _IriEntity* pPrev;
 
-    int (*OnDrawEntity)(struct _IriScene* p_scene, IriTime ticks);
-    int (*OnAddEntity)(struct _IriScene* p_scene);
-    int (*OnDelEntity)(struct _IriScene* p_scene);
+    int (*OnDrawEntity)(struct _IriEntity *p_this, struct _IriScene* p_scene, IriTime ticks);
+    int (*OnAddEntity)(struct _IriEntity* p_this, struct _IriScene* p_scene);
+    int (*OnDelEntity)(struct _IriEntity* p_this, struct _IriScene* p_scene);
 }IriEntity;
 
 
@@ -243,14 +249,18 @@ typedef struct _IriScene
     IriEntity Root;
 
 }IriScene;
-
-void IriEntity_Draw(IriScene* p_scene, IriEntity *p_entity, IriTime ticks);
-void IriEntity_Delete(IriScene* p_scene, IriEntity* p_newEntity);
-void IriEntity_AddChild(IriScene* p_scene, IriEntity* p_newEntity, IriEntity* p_parentEntity);
-void IriEntity_AddAfter(IriScene* p_scene, IriEntity* p_newEntity, IriEntity* p_prevEntity);
+                
+void IriEntity_SetLocation(IriEntity* p_entity, float x, float y);
+void IriEntity_Draw(IriEntity *p_entity, IriScene* p_scene, IriTime ticks);
+void IriEntity_Delete(IriEntity* p_newEntity, IriScene* p_scene);
+void IriEntity_AddChild(IriEntity* p_newEntity, IriScene* p_scene, IriEntity* p_parentEntity);
+void IriEntity_AddAfter(IriEntity* p_newEntity, IriScene* p_scene, IriEntity* p_prevEntity);
 
 void IriScene_DrawPixel(IriScene* p_scene, int x, int y, IriColor color);
 void IriScene_DrawLine(IriScene* p_scene, int x0, int y0, int x1, int y1, IriColor color);
 void IriScene_DrawCircle(IriScene* p_scene, int cx, int cy, int r, IriColor color);
 void IriScene_DrawSquare(IriScene* p_scene, int x, int y, int width, int height, IriColor color);
 void IriScene_DrawFillSquare(IriScene* p_scene, int x, int y, int width, int height, unsigned int color);
+void IriScene_DrawHLine(IriScene* p_scene, int x0, int x1, int y, unsigned int color);
+void IriScene_DrawFillCircle(IriScene* p_scene, int cx, int cy, int r, IriColor color);
+

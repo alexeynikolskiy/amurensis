@@ -172,7 +172,7 @@ IriResult IriFrontend_Setup(IriFrontend* p_frontend)
     IRI_ASSERT(p_state);
     memset(p_state, 0, sizeof(*p_state));
 
-    char* wndClass = "exampleClass";
+    WCHAR* wndClass = L"exampleClass";
 
     WNDCLASSEX wcex;
     HRESULT hres = 0;
